@@ -33,6 +33,14 @@ model User {
   locale             String?
   displayUsername    String?
   twoFactorEnabled   Boolean?
+  
+  // Campos YoLoHago
+  userType           UserType     @default(CLIENT)
+  phone              String?
+  bio                String?      @db.Text
+  serviceZones       String[]
+  isVerified         Boolean      @default(false)
+  
   sessions           Session[]
   accounts           Account[]
   passkeys           Passkey[]
@@ -41,6 +49,15 @@ model User {
   members            Member[]
   twofactors         TwoFactor[]
   aiChats            AiChat[]
+  
+  // Relaciones YoLoHago
+  categories         Category[]    @relation("ProfessionalCategories")
+  jobsAsClient       Job[]         @relation("ClientJobs")
+  bids               Bid[]
+  reviewsGiven       Review[]      @relation("ReviewsGiven")
+  reviewsReceived    Review[]      @relation("ReviewsReceived")
+  sentMessages       Message[]     @relation("SentMessages")
+  receivedMessages   Message[]     @relation("ReceivedMessages")
 
   @@unique([email])
   @@unique([username])
@@ -176,6 +193,24 @@ enum PurchaseType {
   ONE_TIME
 }
 
+enum UserType {
+  CLIENT
+  PROFESSIONAL
+}
+
+enum JobStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum BidStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 model Purchase {
   id             String        @id @default(cuid())
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -207,4 +242,109 @@ model AiChat {
   updatedAt      DateTime      @updatedAt
 
   @@map("ai_chat")
+}
+
+// === MODELOS YOLOHAGO ===
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  icon        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  jobs          Job[]
+  professionals User[] @relation("ProfessionalCategories")
+
+  @@map("categories")
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  title       String
+  description String    @db.Text
+  images      String[]
+  status      JobStatus @default(OPEN)
+  location    String
+  address     String?
+  budget      Float?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  clientId      String
+  client        User     @relation("ClientJobs", fields: [clientId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id])
+  bids          Bid[]
+  acceptedBidId String?  @unique
+  acceptedBid   Bid?     @relation("AcceptedBid", fields: [acceptedBidId], references: [id])
+  messages      Message[]
+  review        Review?
+
+  @@index([clientId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([location])
+  @@map("jobs")
+}
+
+model Bid {
+  id            String    @id @default(cuid())
+  price         Float
+  message       String    @db.Text
+  estimatedDays Int?
+  status        BidStatus @default(PENDING)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  professionalId String
+  professional   User     @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  
+  acceptedForJob Job?     @relation("AcceptedBid")
+
+  @@unique([jobId, professionalId])
+  @@index([jobId])
+  @@index([professionalId])
+  @@map("bids")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  jobId          String @unique
+  job            Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         User   @relation("ReviewsGiven", fields: [clientId], references: [id])
+  professionalId String
+  professional   User   @relation("ReviewsReceived", fields: [professionalId], references: [id])
+
+  @@index([professionalId])
+  @@map("reviews")
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  jobId      String
+  job        Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User   @relation("SentMessages", fields: [senderId], references: [id])
+  receiverId String
+  receiver   User   @relation("ReceivedMessages", fields: [receiverId], references: [id])
+
+  @@index([jobId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("messages")
 }

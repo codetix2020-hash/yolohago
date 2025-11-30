@@ -74,6 +74,13 @@
 		--highlight-foreground: #ffffff;
 		--radius: 0.75rem;
 
+		/* YoLoHago colors */
+		--yolo-blue: #2563eb;
+		--yolo-blue-dark: #1d4ed8;
+		--yolo-orange: #f97316;
+		--yolo-green: #22c55e;
+		--yolo-yellow: #eab308;
+
 		/* fumadocs */
 		--fd-banner-height: 4.5rem;
 	}
@@ -102,6 +109,13 @@
 		--card-foreground: #e9eef3;
 		--highlight: #e5a158;
 		--highlight-foreground: #ffffff;
+
+		/* YoLoHago colors dark */
+		--yolo-blue: #3b82f6;
+		--yolo-blue-dark: #2563eb;
+		--yolo-orange: #fb923c;
+		--yolo-green: #4ade80;
+		--yolo-yellow: #facc15;
 	}
 
 	*,

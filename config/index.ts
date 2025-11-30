@@ -103,6 +103,7 @@ export const config = {
 		// define the name of the buckets for the different types of files
 		bucketNames: {
 			avatars: process.env.NEXT_PUBLIC_AVATARS_BUCKET_NAME ?? "avatars",
+			jobImages: process.env.NEXT_PUBLIC_JOB_IMAGES_BUCKET_NAME ?? "job-images",
 		},
 	},
 	contactForm: {
